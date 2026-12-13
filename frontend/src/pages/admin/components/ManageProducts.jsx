@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@clerk/react";
+import { invalidateProductsCache } from "../../../utils/productCache";
 
 export default function ManageProducts() {
   const { getToken } = useAuth();
@@ -18,7 +19,10 @@ export default function ManageProducts() {
   const fetchProducts = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/products`);
+      const token = await getToken();
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/admin/products`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
       const data = await res.json();
       if (data.success) {
         setProducts(data.products);
@@ -53,6 +57,7 @@ export default function ManageProducts() {
       const data = await res.json();
       
       if (data.success) {
+        invalidateProductsCache();
         setSuccessMsg("Product deleted successfully!");
         setProductToDelete(null);
         fetchProducts(); // Refresh list
@@ -105,6 +110,7 @@ export default function ManageProducts() {
       
       const data = await res.json();
       if (data.success) {
+        invalidateProductsCache();
         setSuccessMsg("Product updated successfully!");
         setEditingProduct(null);
         fetchProducts();

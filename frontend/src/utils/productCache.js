@@ -5,6 +5,14 @@ let cachedAt = 0;
 let inFlightPromise = null;
 
 /**
+ * Clears the in-memory product cache so the next fetch reads fresh data.
+ */
+export function invalidateProductsCache() {
+  cachedProducts = null;
+  cachedAt = 0;
+}
+
+/**
  * Fetches all active products with in-flight deduplication and a short memory TTL
  * so multiple homepage/collection widgets share a single network request.
  */

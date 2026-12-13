@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { EffectCoverflow, Autoplay, Navigation } from "swiper/modules";
+import { getInstagramEmbedUrl } from "../../../utils/instagramEmbed";
 
 import "swiper/css";
 import "swiper/css/effect-coverflow";
@@ -87,31 +88,51 @@ const Social = () => {
         >
           {videos.map((video, idx) => {
             const shouldLoad = inView && Math.abs(idx - activeSlide) <= 1;
+            const igEmbedUrl = getInstagramEmbedUrl(video.url);
             return (
               <SwiperSlide
                 key={video._id}
                 className="!w-[240px] sm:!w-[280px] md:!w-[380px] lg:!w-[520px]"
               >
                 <div className="relative overflow-hidden rounded-[30px] shadow-2xl bg-[#1a1a1a]">
-                  <video
-                    src={shouldLoad ? video.url : undefined}
-                    autoPlay={shouldLoad}
-                    muted
-                    loop
-                    playsInline
-                    preload={shouldLoad ? "metadata" : "none"}
-                    className="
-                      w-full
-                      h-[320px]
-                      sm:h-[400px]
-                      md:h-[520px]
-                      lg:h-[650px]
-                      object-cover
-                    "
-                  />
+                  {igEmbedUrl ? (
+                    <iframe
+                      src={shouldLoad ? igEmbedUrl : undefined}
+                      title={`Instagram Reel ${idx + 1}`}
+                      loading="lazy"
+                      allow="autoplay; encrypted-media; picture-in-picture"
+                      allowFullScreen
+                      className="
+                        w-full
+                        h-[320px]
+                        sm:h-[400px]
+                        md:h-[520px]
+                        lg:h-[650px]
+                        border-0
+                        bg-white
+                      "
+                    />
+                  ) : (
+                    <video
+                      src={shouldLoad ? video.url : undefined}
+                      autoPlay={shouldLoad}
+                      muted
+                      loop
+                      playsInline
+                      preload={shouldLoad ? "metadata" : "none"}
+                      className="
+                        w-full
+                        h-[320px]
+                        sm:h-[400px]
+                        md:h-[520px]
+                        lg:h-[650px]
+                        object-cover
+                      "
+                    />
+                  )}
 
-                  {/* Dark overlay on side slides */}
-                  <div className="slide-overlay absolute inset-0 bg-black/30 rounded-[30px]" />
+                  {/* Dark overlay on side slides (non-blocking for embeds) */}
+                  <div className="slide-overlay pointer-events-none absolute inset-0 bg-black/30 rounded-[30px]" />
                 </div>
               </SwiperSlide>
             );

@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { UploadCloud, X, Loader2, Plus, Image as ImageIcon } from 'lucide-react';
 import { useAuth } from '@clerk/react';
+import { invalidateProductsCache } from '../../../utils/productCache';
 
 const CATEGORIES = ["Women", "Kids", "Accessories", "Other"];
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "ONE SIZE"];
@@ -116,6 +117,7 @@ const AddProduct = () => {
         throw new Error(productData.message || "Failed to save product");
       }
 
+      invalidateProductsCache();
       setSuccessMsg("Product added successfully!");
       
       // Auto-clear success toast after 3 seconds

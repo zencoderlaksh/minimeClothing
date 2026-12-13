@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Trash2, Plus, UploadCloud, Link as LinkIcon, Loader2 } from 'lucide-react';
 import { useAuth } from '@clerk/react';
+import { getInstagramEmbedUrl } from '../../../utils/instagramEmbed';
 
 const ManageVideos = () => {
   const { getToken } = useAuth();
@@ -175,17 +176,29 @@ const ManageVideos = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {videos.map((video) => (
+        {videos.map((video) => {
+          const igEmbedUrl = getInstagramEmbedUrl(video.url);
+          return (
           <div key={video._id} className="bg-white rounded-2xl shadow-sm border border-[#ece8e1] overflow-hidden group relative">
             <div className="aspect-[9/16] bg-black">
-              <video 
-                src={video.url} 
-                className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" 
-                muted 
-                loop 
-                playsInline
-                autoPlay
-              />
+              {igEmbedUrl ? (
+                <iframe
+                  src={igEmbedUrl}
+                  title="Instagram Reel"
+                  loading="lazy"
+                  allow="autoplay; encrypted-media; picture-in-picture"
+                  className="w-full h-full border-0 bg-white"
+                />
+              ) : (
+                <video 
+                  src={video.url} 
+                  className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" 
+                  muted 
+                  loop 
+                  playsInline
+                  autoPlay
+                />
+              )}
             </div>
             
             <div className="absolute top-4 right-4 flex gap-2">
@@ -201,7 +214,8 @@ const ManageVideos = () => {
               <p className="text-xs text-gray-500 truncate">{video.url}</p>
             </div>
           </div>
-        ))}
+          );
+        })}
         {videos.length === 0 && (
           <div className="col-span-full py-12 text-center text-gray-500">
             No videos uploaded yet.
