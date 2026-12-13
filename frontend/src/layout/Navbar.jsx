@@ -52,6 +52,18 @@ export default function Navbar() {
     return () => mo.disconnect();
   }, []);
 
+  // Lock body scroll on mobile when menu or contact drawer is open
+  useEffect(() => {
+    if (menuOpen || contactOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen, contactOpen]);
+
   // Transparent ONLY when: hero page + at top + no overlay open
   const transparent = isHeroPage && !isScrolled && !menuOpen && !contactOpen;
 
@@ -59,17 +71,17 @@ export default function Navbar() {
     <>
       {/* ── NAVBAR ── */}
       <nav
-        className={`sticky top-0 z-[100] w-full transition-all duration-500 ease-in-out ${
+        className={`sticky top-0 z-[100] w-full transition-colors duration-150 ease-in-out ${
           transparent
             ? "bg-transparent border-transparent"
-            : "bg-[#FEF9F3]/95 backdrop-blur-lg border-b border-[#E8DFD2]/50"
+            : "bg-white/95 lg:bg-[#FEF9F3]/95 backdrop-blur-lg border-b border-[#ece8e1] lg:border-[#E8DFD2]/50"
         }`}
       >
-        <div className="max-w-[1800px] mx-auto h-[90px] px-5 md:px-8 lg:px-12 flex items-center justify-between relative">
+        <div className="max-w-[1800px] mx-auto h-[60px] md:h-[72px] lg:h-[90px] px-4 md:px-8 lg:px-12 flex items-center justify-between relative">
 
           {/* LEFT – Contact Us */}
           <div
-            className={`hidden lg:flex items-center gap-3 text-[17px] font-medium transition-colors duration-500 ${
+            className={`hidden lg:flex items-center gap-3 text-[17px] font-medium transition-colors duration-150 ${
               transparent ? "text-white" : "text-black"
             }`}
           >
@@ -93,20 +105,20 @@ export default function Navbar() {
               <img
                 src={logo}
                 alt="MiniMe"
-                className={`h-32 object-contain cursor-pointer transition-all duration-500 ${
+                className={`h-32 object-contain cursor-pointer transition-opacity duration-150 ${
                   transparent ? "brightness-0 invert" : ""
                 }`}
               />
             </Link>
           </div>
 
-          {/* CENTER – Logo (mobile) */}
-          <div className="lg:hidden">
-            <Link to="/">
+          {/* LEFT – Logo (mobile) */}
+          <div className="lg:hidden flex items-center">
+            <Link to="/" onClick={close} className="-ml-1.5 flex items-center">
               <img
                 src={logo}
                 alt="MiniMe"
-                className={`h-[85px] object-contain cursor-pointer transition-all duration-500 ${
+                className={`h-[56px] md:h-[68px] w-auto object-contain cursor-pointer transition-opacity duration-150 ${
                   transparent ? "brightness-0 invert" : ""
                 }`}
               />
@@ -115,63 +127,63 @@ export default function Navbar() {
 
           {/* RIGHT – Icons */}
           <div
-            className={`ml-auto flex items-center gap-5 md:gap-7 transition-colors duration-500 ${
-              transparent ? "text-white" : "text-black"
+            className={`ml-auto flex items-center gap-4 sm:gap-5 lg:gap-7 transition-colors duration-150 ${
+              transparent ? "text-white" : "text-[#1a1a1a]"
             }`}
           >
             {/* WISHLIST */}
-            <Link to="/wishlist">
-              <div className="relative group cursor-pointer">
-                <HiOutlineHeart className="text-[25px]" />
+            <Link to="/wishlist" aria-label="Wishlist">
+              <div className="relative group cursor-pointer p-0.5">
+                <HiOutlineHeart className="text-[20px] lg:text-[25px]" />
                 {wishlistCount > 0 && (
                   <span
-                    className={`absolute -top-2 -right-2 min-w-[18px] h-[18px] px-[3px] text-[10px] font-medium rounded-full flex items-center justify-center leading-none pointer-events-none transition-colors duration-500 ${
+                    className={`absolute -top-1.5 -right-1.5 lg:-top-2 lg:-right-2 min-w-[15px] h-[15px] lg:min-w-[18px] lg:h-[18px] px-[3px] text-[9px] lg:text-[10px] font-medium rounded-full flex items-center justify-center leading-none pointer-events-none transition-colors duration-500 ${
                       transparent ? "bg-white text-black" : "bg-black text-white"
                     }`}
                   >
                     {wishlistCount > 99 ? "99+" : wishlistCount}
                   </span>
                 )}
-                <span className="absolute top-full mt-2 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none">
+                <span className="hidden lg:block absolute top-full mt-2 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none">
                   Wishlist
                 </span>
               </div>
             </Link>
 
             {/* CART */}
-            <Link to="/cart">
-              <div className="relative group cursor-pointer">
-                <BsHandbag className="text-[24px]" />
+            <Link to="/cart" aria-label="Shopping Bag">
+              <div className="relative group cursor-pointer p-0.5">
+                <BsHandbag className="text-[18px] lg:text-[24px]" />
                 {cartCount > 0 && (
                   <span
-                    className={`absolute -top-2 -right-2 min-w-[18px] h-[18px] px-[3px] text-[10px] font-medium rounded-full flex items-center justify-center leading-none pointer-events-none transition-colors duration-500 ${
+                    className={`absolute -top-1.5 -right-1.5 lg:-top-2 lg:-right-2 min-w-[15px] h-[15px] lg:min-w-[18px] lg:h-[18px] px-[3px] text-[9px] lg:text-[10px] font-medium rounded-full flex items-center justify-center leading-none pointer-events-none transition-colors duration-500 ${
                       transparent ? "bg-white text-black" : "bg-black text-white"
                     }`}
                   >
                     {cartCount > 99 ? "99+" : cartCount}
                   </span>
                 )}
-                <span className="absolute top-full mt-2 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none">
+                <span className="hidden lg:block absolute top-full mt-2 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none">
                   Cart
                 </span>
               </div>
             </Link>
 
             {/* ACCOUNT */}
-            <Link to="/account">
-              <div className="relative group cursor-pointer">
-                <HiOutlineUser className="text-[25px]" />
-                <span className="absolute top-full mt-2 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none">
+            <Link to="/account" aria-label="Account">
+              <div className="relative group cursor-pointer p-0.5">
+                <HiOutlineUser className="text-[20px] lg:text-[25px]" />
+                <span className="hidden lg:block absolute top-full mt-2 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none">
                   Account
                 </span>
               </div>
             </Link>
 
             {/* SEARCH */}
-            <Link to="/search">
-              <div className="relative group cursor-pointer">
-                <HiMagnifyingGlass className="text-[28px]" />
-                <span className="absolute top-full mt-2 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none">
+            <Link to="/search" aria-label="Search">
+              <div className="relative group cursor-pointer p-0.5">
+                <HiMagnifyingGlass className="text-[20px] lg:text-[28px]" />
+                <span className="hidden lg:block absolute top-full mt-2 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none">
                   Search
                 </span>
               </div>
@@ -180,12 +192,13 @@ export default function Navbar() {
             {/* MENU BUTTON */}
             <button
               onClick={() => setMenuOpen(!menuOpen)}
-              className="flex items-center gap-3 cursor-pointer"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              className="flex items-center gap-3 cursor-pointer p-0.5"
             >
               {menuOpen ? (
-                <HiXMark className="text-[30px]" />
+                <HiXMark className="text-[23px] lg:text-[30px]" />
               ) : (
-                <HiBars3 className="text-[30px]" />
+                <HiBars3 className="text-[23px] lg:text-[30px]" />
               )}
               <span className="hidden lg:block text-[18px] font-medium tracking-wide">
                 MENU
@@ -198,20 +211,20 @@ export default function Navbar() {
         <div
           className={`
             absolute left-0 top-full w-full
-            bg-[#FEF9F3] border-t border-[#E8DFD2]
+            bg-white lg:bg-[#FEF9F3] border-t border-[#ece8e1] lg:border-[#E8DFD2]
             shadow-[0_20px_40px_rgba(0,0,0,0.06)]
-            transition-all duration-500 ease-out z-[90]
+            transition-all duration-300 ease-out z-[90]
             overflow-y-auto
-            ${menuOpen ? "max-h-[85vh] opacity-100 py-6 sm:py-8" : "max-h-0 opacity-0 py-0"}
+            ${menuOpen ? "min-h-[calc(100dvh-60px)] lg:min-h-0 max-h-[calc(100dvh-60px)] lg:max-h-[85vh] opacity-100 py-6 sm:py-8" : "max-h-0 opacity-0 py-0 pointer-events-none"}
           `}
         >
-          <div className="max-w-6xl mx-auto px-4 md:px-10">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-8 sm:gap-y-10">
+          <div className="max-w-6xl mx-auto px-5 md:px-10 pb-6 lg:pb-0">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-7 sm:gap-y-10">
 
               {/* SHOP */}
-              <div>
-                <h3 className="font-semibold text-sm tracking-[2px] uppercase mb-5">Shop</h3>
-                <div className="flex flex-col gap-3 text-[15px]">
+              <div className="border-b border-[#ece8e1] pb-5 sm:border-none sm:pb-0">
+                <h3 className="font-semibold text-[11px] lg:text-sm tracking-[2px] uppercase mb-4 lg:mb-5 text-[#1a1a1a]">Shop</h3>
+                <div className="grid grid-cols-2 sm:flex sm:flex-col gap-3 text-[14px] lg:text-[15px]">
                   <Link to="/" onClick={close} className="hover:opacity-60 transition">Home</Link>
                   <Link to="/collection" onClick={close} className="hover:opacity-60 transition">Shop All</Link>
                   <Link
@@ -220,7 +233,7 @@ export default function Navbar() {
                     className="hover:opacity-60 transition flex items-center gap-2"
                   >
                     Best Sellers
-                    <span className="text-[10px] bg-[#C9A66B] text-white px-2 py-0.5 rounded-full uppercase tracking-wide">Hot</span>
+                    <span className="text-[9px] lg:text-[10px] bg-[#C9A66B] text-white px-1.5 py-0.5 rounded-full uppercase tracking-wide">Hot</span>
                   </Link>
                   <Link
                     to="/new"
@@ -228,7 +241,7 @@ export default function Navbar() {
                     className="hover:opacity-60 transition flex items-center gap-2"
                   >
                     New Arrivals
-                    <span className="text-[10px] bg-[#1A1A2E] text-white px-2 py-0.5 rounded-full uppercase tracking-wide">New</span>
+                    <span className="text-[9px] lg:text-[10px] bg-[#1A1A2E] text-white px-1.5 py-0.5 rounded-full uppercase tracking-wide">New</span>
                   </Link>
                   <Link
                     to="/trending"
@@ -236,15 +249,15 @@ export default function Navbar() {
                     className="hover:opacity-60 transition flex items-center gap-2"
                   >
                     Trending
-                    <span className="text-[10px] bg-rose-600 text-white px-2 py-0.5 rounded-full uppercase tracking-wide">🔥</span>
+                    <span className="text-[9px] lg:text-[10px] bg-rose-600 text-white px-1.5 py-0.5 rounded-full uppercase tracking-wide">🔥</span>
                   </Link>
                 </div>
               </div>
 
               {/* INDIAN WEAR */}
-              <div>
-                <h3 className="font-semibold text-sm tracking-[2px] uppercase mb-5">Indian Wear</h3>
-                <div className="flex flex-col gap-3 text-[15px]">
+              <div className="border-b border-[#ece8e1] pb-5 sm:border-none sm:pb-0">
+                <h3 className="font-semibold text-[11px] lg:text-sm tracking-[2px] uppercase mb-4 lg:mb-5 text-[#1a1a1a]">Indian Wear</h3>
+                <div className="grid grid-cols-2 sm:flex sm:flex-col gap-3 text-[14px] lg:text-[15px]">
                   <Link to={`/collection/${categorySlug("Kurtis")}`} onClick={close} className="hover:opacity-60 transition">Kurtis</Link>
                   <Link to={`/collection/${categorySlug("Palazzos")}`} onClick={close} className="hover:opacity-60 transition">Palazzos</Link>
                   <Link to={`/collection/${categorySlug("Indian Fusion")}`} onClick={close} className="hover:opacity-60 transition">Indian Fusion</Link>
@@ -253,9 +266,9 @@ export default function Navbar() {
               </div>
 
               {/* WESTERN WEAR */}
-              <div>
-                <h3 className="font-semibold text-sm tracking-[2px] uppercase mb-5">Western Wear</h3>
-                <div className="flex flex-col gap-3 text-[15px]">
+              <div className="border-b border-[#ece8e1] pb-5 sm:border-none sm:pb-0">
+                <h3 className="font-semibold text-[11px] lg:text-sm tracking-[2px] uppercase mb-4 lg:mb-5 text-[#1a1a1a]">Western Wear</h3>
+                <div className="grid grid-cols-2 sm:flex sm:flex-col gap-3 text-[14px] lg:text-[15px]">
                   <Link to={`/collection/${categorySlug("Tops")}`} onClick={close} className="hover:opacity-60 transition">Tops</Link>
                   <Link to={`/collection/${categorySlug("White Dresses")}`} onClick={close} className="hover:opacity-60 transition">White Dresses</Link>
                   <Link to={`/collection/${categorySlug("Sequin Dresses")}`} onClick={close} className="hover:opacity-60 transition">Sequin Dresses</Link>
@@ -267,15 +280,26 @@ export default function Navbar() {
 
               {/* CUSTOMER CARE */}
               <div>
-                <h3 className="font-semibold text-sm tracking-[2px] uppercase mb-5">Customer Care</h3>
-                <div className="flex flex-col gap-3 text-[15px]">
+                <h3 className="font-semibold text-[11px] lg:text-sm tracking-[2px] uppercase mb-4 lg:mb-5 text-[#1a1a1a]">Customer Care</h3>
+                <div className="grid grid-cols-2 sm:flex sm:flex-col gap-3 text-[14px] lg:text-[15px]">
                   <Link to="/account" onClick={close} className="hover:opacity-60 transition">My Account</Link>
                   <Link to="/wishlist" onClick={close} className="hover:opacity-60 transition">My Wishlist</Link>
                   <Link to="/orders" onClick={close} className="hover:opacity-60 transition">My Orders</Link>
                   <Link to="/cart" onClick={close} className="hover:opacity-60 transition">My Cart</Link>
                   <Link to="/about" onClick={close} className="hover:opacity-60 transition">About MiniMe</Link>
+                  <Link to="/reviews" onClick={close} className="hover:opacity-60 transition">Reviews</Link>
                   <Link to="/privacy-policy" onClick={close} className="hover:opacity-60 transition">Privacy Policy</Link>
                   <Link to="/terms-and-conditions" onClick={close} className="hover:opacity-60 transition">Terms & Conditions</Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      close();
+                      setContactOpen(true);
+                    }}
+                    className="lg:hidden text-left underline underline-offset-4 cursor-pointer hover:opacity-60 transition"
+                  >
+                    + Contact Concierge
+                  </button>
                 </div>
               </div>
 

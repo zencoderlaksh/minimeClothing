@@ -73,8 +73,6 @@ const colors = {
 };
 
 const css = `
-  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap');
-
   .nf-brand,
   .nf-hero,
   .nf-divider,

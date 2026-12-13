@@ -41,9 +41,9 @@ export default function Contact() {
 
       {/* HERO */}
 
-      <section className="relative mx-auto flex min-h-[85vh] max-w-7xl items-center px-6 py-24 lg:px-12">
+      <section className="relative mx-auto flex min-h-[70vh] md:min-h-[85vh] max-w-7xl items-center px-5 py-14 md:py-24 lg:px-12">
 
-        <div className="grid w-full grid-cols-1 gap-20 lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="grid w-full grid-cols-1 gap-12 lg:gap-20 lg:grid-cols-[1.1fr_0.9fr]">
 
           {/* LEFT */}
 
@@ -55,9 +55,9 @@ export default function Contact() {
           >
             <motion.div
               variants={fadeUp}
-              className="mb-10 flex items-center gap-4"
+              className="mb-6 md:mb-10 flex items-center gap-4"
             >
-              <div className="h-px w-20 bg-[#d4af37]" />
+              <div className="h-px w-12 md:w-20 bg-[#d4af37]" />
 
               <span className="text-[11px] uppercase tracking-[0.45em] text-[#1d1d1b]/50">
                 MiniMe Atelier
@@ -66,7 +66,7 @@ export default function Contact() {
 
             <motion.h1
               variants={fadeUp}
-              className="font-serif text-[clamp(4rem,8vw,7rem)] leading-[0.9] tracking-[-0.05em]"
+              className="font-serif text-[clamp(2.75rem,8vw,7rem)] leading-[0.95] tracking-[-0.04em]"
             >
               Let’s
               <br />

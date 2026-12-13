@@ -111,7 +111,7 @@ const removeToast = (id) => {
 
       <ProductGallery product={product} images={images} />
 
-      <div className="max-w-screen-2xl mx-auto px-8 pt-8 pb-16 grid lg:grid-cols-2 gap-16 border-t border-gray-100">
+      <div className="max-w-screen-2xl mx-auto px-4 sm:px-8 pt-6 md:pt-8 pb-12 md:pb-16 grid lg:grid-cols-2 gap-8 lg:gap-16 border-t border-gray-100">
         <ProductDetailsLeft 
           product={product} 
           selectedColor={selectedColor}
@@ -133,8 +133,8 @@ const removeToast = (id) => {
         />
       </div>
 
-      <div className="border-t border-gray-100 pt-14 pb-20">
-        <div className="max-w-screen-2xl mx-auto px-8 mb-8">
+      <div className="border-t border-gray-100 pt-10 md:pt-14 pb-16 md:pb-20">
+        <div className="max-w-screen-2xl mx-auto px-4 sm:px-8 mb-6 md:mb-8">
           <h2 className="text-[13px] uppercase tracking-[0.3em] font-light text-black text-center">
             Similar Products
           </h2>

@@ -1,35 +1,80 @@
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { SlidersHorizontal } from "lucide-react";
 import Card from "../../../components/Card";
+import { heroImage3 } from "../../../assets/images";
+import { fetchAllProductsCached } from "../../../utils/productCache";
 
 const FeaturedCollection = () => {
   const [featuredProducts, setFeaturedProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
     const fetchNewArrivals = async () => {
       try {
-        const res = await fetch(`${import.meta.env.VITE_API_URL}/products?newArrivals=true`);
-        const data = await res.json();
-        if (data.success) {
-          // Show up to 4 new arrivals
-          setFeaturedProducts(data.products.slice(0, 4));
-        }
+        const products = await fetchAllProductsCached();
+        if (!active) return;
+
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        const recent = products.filter(
+          (p) => p.createdAt && new Date(p.createdAt) >= thirtyDaysAgo
+        );
+        setFeaturedProducts((recent.length > 0 ? recent : products).slice(0, 4));
       } catch (err) {
         console.error("Failed to fetch new arrivals", err);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
     fetchNewArrivals();
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
-    <section className="bg-[#faf8f5] py-24">
-      <div className="max-w-7xl mx-auto px-5">
+    <section className="bg-white md:bg-[#faf8f5] pt-2 pb-10 md:py-24">
+      <div className="max-w-7xl mx-auto px-0 md:px-5">
 
-        {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 mb-14">
+        {/* Mobile Editorial Control Bar (matches Gucci collection strip) */}
+        <div className="md:hidden px-4 py-3 flex items-center justify-between gap-3 text-[12px] text-[#1a1a1a] border-b border-[#ebe7e0]">
+          <span>
+            {featuredProducts.length > 0 ? `${featuredProducts.length} Items` : "Featured"} ·{" "}
+            <Link to="/new" className="underline underline-offset-4">
+              Recommended
+            </Link>
+          </span>
+          <Link
+            to="/collection"
+            className="flex items-center gap-1.5 underline underline-offset-4 shrink-0"
+          >
+            <SlidersHorizontal size={13} strokeWidth={1.6} />
+            Filter and sort
+          </Link>
+        </div>
+
+        {/* Mobile Full-Bleed Editorial Banner */}
+        <Link
+          to="/new"
+          className="md:hidden block relative w-full aspect-[4/4.2] overflow-hidden bg-[#1a1a1a]"
+        >
+          <img
+            src={heroImage3}
+            alt="Shop New Arrivals"
+            loading="lazy"
+            decoding="async"
+            className="w-full h-full object-cover object-top"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+          <span className="absolute bottom-5 left-4 text-[13px] text-white underline underline-offset-4 tracking-wide">
+            Shop New Arrivals
+          </span>
+        </Link>
+
+        {/* Desktop Header */}
+        <div className="hidden md:flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 mb-14">
 
           <div>
             <span className="text-sm uppercase tracking-[0.35em] text-[#b8a089]">
@@ -88,33 +133,43 @@ const FeaturedCollection = () => {
         </div>
 
         {/* Products */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-8">
+        <div className="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-4 gap-[1px] bg-[#ebe7e0] border-b border-[#ebe7e0] md:bg-transparent md:border-b-0 md:gap-8">
           {loading ? (
-            <div className="col-span-full flex justify-center py-20 text-[#b8a089]">Loading collection...</div>
+            <div className="col-span-full bg-white md:bg-transparent flex justify-center py-20 text-[#8a8278] text-sm">Loading collection...</div>
           ) : featuredProducts.length > 0 ? (
             featuredProducts.map((product) => (
               <Card key={product._id} product={product} />
             ))
           ) : (
-            <div className="col-span-full flex justify-center py-20 text-[#b8a089]">No new arrivals found.</div>
+            <div className="col-span-full bg-white md:bg-transparent flex flex-col items-center justify-center py-16 px-4 text-center">
+              <p className="text-[#8a8278] text-sm">No new arrivals found.</p>
+              <Link to="/collection" className="mt-3 text-xs underline underline-offset-4 text-[#1a1a1a]">
+                Browse Full Collection
+              </Link>
+            </div>
           )}
         </div>
 
         {/* Bottom CTA */}
-        <div className="mt-20 flex justify-center">
+        <div className="mt-8 px-4 md:px-0 md:mt-20 flex justify-center">
           <Link
             to="/collection"
             className="
               group
               relative
               overflow-hidden
+              w-full md:w-auto
+              text-center
               px-10
-              py-4
-              rounded-full
-              bg-[#efe7de]
-              text-[#2d2d2d]
+              py-3.5 md:py-4
+              rounded-none md:rounded-full
+              border border-[#1a1a1a] md:border-none
+              bg-white md:bg-[#efe7de]
+              text-[#1a1a1a] md:text-[#2d2d2d]
+              text-[12px] md:text-base
+              uppercase md:normal-case
+              tracking-[0.14em] md:tracking-wide
               font-medium
-              tracking-wide
             "
           >
             <span className="relative z-10">
@@ -123,6 +178,7 @@ const FeaturedCollection = () => {
 
             <div
               className="
+                hidden md:block
                 absolute
                 inset-0
                 bg-[#e2d4c5]

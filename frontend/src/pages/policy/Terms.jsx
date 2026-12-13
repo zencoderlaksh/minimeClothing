@@ -239,7 +239,7 @@ const Terms = () => {
         </div>
 
         {/* CTA footer */}
-        <div style={{ marginTop: 56, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+        <div style={{ marginTop: 56, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
           <div style={{ background: "#0D0D0D", borderRadius: 20, padding: "32px 28px" }}>
             <p style={{ color: "#E8C547", fontSize: 12, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 10 }}>Need help?</p>
             <p style={{ color: "#fff", fontFamily: "Georgia, serif", fontSize: 18, marginBottom: 16, lineHeight: 1.4 }}>
