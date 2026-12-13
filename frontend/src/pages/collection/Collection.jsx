@@ -1,9 +1,10 @@
 import { useMemo, useState, useRef, useEffect } from "react";
 import { useParams, useLocation } from "react-router-dom";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, SlidersHorizontal, X, Check } from "lucide-react";
 
 import Card from "../../components/Card";
 import CategoryNav from "../../components/CategoryNav";
+import { fetchAllProductsCached } from "../../utils/productCache";
 
 const SPECIAL_ROUTES = {
   new: {
@@ -32,6 +33,7 @@ const Collection = () => {
   const [sort, setSort] = useState("featured");
   const [filterOpen, setFilterOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const ITEMS_PER_PAGE = 12;
 
@@ -41,17 +43,15 @@ const Collection = () => {
   const specialRoute = SPECIAL_ROUTES[category] || null;
 
   useEffect(() => {
+    let active = true;
     const fetchProducts = async () => {
       try {
-        const res = await fetch(`${import.meta.env.VITE_API_URL}/products`);
-        const data = await res.json();
-        if (data.success) {
-          setProducts(data.products);
-        }
+        const list = await fetchAllProductsCached();
+        if (active) setProducts(list);
       } catch (err) {
         console.error("Failed to fetch products", err);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
     fetchProducts();
@@ -63,7 +63,10 @@ const Collection = () => {
         setSortOpen(false);
     };
     document.addEventListener("mousedown", closeMenus);
-    return () => document.removeEventListener("mousedown", closeMenus);
+    return () => {
+      active = false;
+      document.removeEventListener("mousedown", closeMenus);
+    };
   }, []);
 
   const filteredProducts = useMemo(() => {
@@ -183,14 +186,138 @@ const visiblePages = Array.from(
     za: "Z → A",
   };
 
+  const mobileSortLabel = {
+    featured: "Recommended",
+    priceLow: "Price: Low to High",
+    priceHigh: "Price: High to Low",
+    rating: "Top Rated",
+    discount: "Discount",
+    az: "A to Z",
+    za: "Z to A",
+  };
+
   return (
-    <div className="bg-[#f8f6f2] min-h-screen">
+    <div className="bg-white md:bg-[#f8f6f2] min-h-screen">
       
       {/* IMPORTED CATEGORY NAV */}
-      <CategoryNav activeSlug={category} />
+      <CategoryNav activeSlug={category} specialLabel={specialRoute?.label} />
 
-      {/* FILTER BAR */}
-<div className="max-w-7xl mx-auto px-4 py-10">
+      {/* MOBILE FILTER & SORT BAR */}
+      <div className="md:hidden px-4 py-3 flex items-center justify-between text-[12px] text-[#1a1a1a] border-y border-[#ebe7e0] bg-white sticky top-[60px] z-30">
+        <span>
+          {displayProducts.length} Items sorted by{" "}
+          <button
+            type="button"
+            onClick={() => setMobileDrawerOpen(true)}
+            className="underline underline-offset-4 cursor-pointer"
+          >
+            {mobileSortLabel[sort] || "Recommended"}
+          </button>
+        </span>
+        <button
+          type="button"
+          onClick={() => setMobileDrawerOpen(true)}
+          className="flex items-center gap-1.5 underline underline-offset-4 cursor-pointer"
+        >
+          <SlidersHorizontal size={13} strokeWidth={1.6} />
+          Filter and sort
+        </button>
+      </div>
+
+      {/* MOBILE FILTER & SORT BOTTOM SHEET */}
+      {mobileDrawerOpen && (
+        <div className="md:hidden fixed inset-0 z-[120] flex flex-col justify-end">
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={() => setMobileDrawerOpen(false)}
+          />
+          <div className="relative bg-white rounded-t-2xl max-h-[82vh] flex flex-col shadow-2xl">
+            <div className="px-5 py-4 border-b border-[#ebe7e0] flex items-center justify-between">
+              <span className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[#1a1a1a]">
+                Filter and Sort
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileDrawerOpen(false)}
+                aria-label="Close"
+                className="p-1 text-[#1a1a1a] cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto px-5 py-5 space-y-6">
+              {!specialRoute && (
+                <div>
+                  <h3 className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#1a1a1a] pb-2 border-b border-[#ebe7e0]">
+                    Filter By
+                  </h3>
+                  <div className="grid grid-cols-2 gap-2.5 pt-3">
+                    {Object.entries(filterLabel).map(([key, value]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setFilter(key)}
+                        className={`py-2.5 px-3 text-[12px] border text-left transition-colors cursor-pointer ${
+                          filter === key
+                            ? "border-[#1a1a1a] bg-[#1a1a1a] text-white"
+                            : "border-[#e0dbd2] text-[#1a1a1a] bg-white"
+                        }`}
+                      >
+                        {value}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <h3 className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#1a1a1a] pb-2 border-b border-[#ebe7e0]">
+                  Sort By
+                </h3>
+                <div className="divide-y divide-[#f2efe9] pt-1">
+                  {Object.entries(mobileSortLabel).map(([key, value]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setSort(key)}
+                      className="w-full py-3.5 flex items-center justify-between text-[13px] text-[#1a1a1a] cursor-pointer"
+                    >
+                      <span className={sort === key ? "font-medium" : "text-[#555]"}>
+                        {value}
+                      </span>
+                      {sort === key && <Check size={15} className="text-[#1a1a1a]" />}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="px-5 py-4 border-t border-[#ebe7e0] flex gap-3 bg-white">
+              <button
+                type="button"
+                onClick={() => {
+                  setFilter("all");
+                  setSort("featured");
+                }}
+                className="flex-1 py-3 border border-[#1a1a1a] text-[11px] uppercase tracking-[0.14em] text-[#1a1a1a] cursor-pointer"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileDrawerOpen(false)}
+                className="flex-[2] py-3 bg-[#1a1a1a] text-white text-[11px] uppercase tracking-[0.14em] cursor-pointer"
+              >
+                Show {displayProducts.length} Items
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DESKTOP FILTER BAR */}
+<div className="hidden md:block max-w-7xl mx-auto px-4 py-10">
   <div className="flex items-center justify-between border-y border-[#ddd6ce] py-5">
     
     {/* FILTER */}
@@ -262,13 +389,13 @@ const visiblePages = Array.from(
   </div>
 </div>
       {/* PRODUCTS */}
-      <section className="max-w-7xl mx-auto px-4 pb-24">
+      <section className="max-w-7xl mx-auto px-0 md:px-4 pb-16 md:pb-24">
         {loading ? (
           <div className="text-center py-32 text-gray-500">Loading products...</div>
         ) : (
           <>
 
-            <div className="grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12">
+            <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-[1px] bg-[#ebe7e0] border-b border-[#ebe7e0] md:bg-transparent md:border-b-0 md:gap-x-6 md:gap-y-12">
               {paginatedProducts.map((product) => (
                 <Card key={product._id} product={product} />
               ))}
@@ -278,7 +405,7 @@ const visiblePages = Array.from(
 
         {/* PAGINATION */}
 {totalPages > 1 && (
-  <div className="flex items-center justify-center gap-2 mt-16">
+  <div className="flex items-center justify-center gap-2 mt-10 md:mt-16 px-4">
     {/* Previous Page */}
     <button
       onClick={() => handlePageChange(currentPage - 1)}

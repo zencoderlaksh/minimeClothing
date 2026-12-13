@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Heart } from "lucide-react";
 import { useWishlistStore } from "../stores/useWishlistStore";
+import { optimizeImageUrl } from "../utils/imageOptimizer";
 
 const badgeConfig = {
   New: { label: "New", bg: "bg-[#1A1A2E]", text: "text-white" },
@@ -12,6 +14,7 @@ const SIZES = ["XS", "S", "M", "L", "XL"];
 
 const Card = ({ product }) => {
   const navigate = useNavigate();
+  const [hovered, setHovered] = useState(false);
   const { addToWishlist, removeFromWishlist, isWishlisted } = useWishlistStore();
   const productId = product._id || product.id;
   const wishlisted = isWishlisted(productId);
@@ -34,8 +37,10 @@ const Card = ({ product }) => {
   const productName = product.name || product.title;
   const currentPrice = product.price || product.discountPrice;
   const oldPrice = product.originalPrice || (product.discountPrice ? product.price : null);
-  const mainImage = product.images?.[0] || product.mainImage;
-  const hoverImage = product.images?.[1] || product.images?.[0] || mainImage;
+  const rawMainImage = product.images?.[0] || product.mainImage;
+  const rawHoverImage = product.images?.[1] || product.images?.[0] || rawMainImage;
+  const mainImage = optimizeImageUrl(rawMainImage, 520);
+  const hoverImage = optimizeImageUrl(rawHoverImage, 520);
   
   // Badge logic
   let activeBadge = product.badge ? badgeConfig[product.badge] : null;
@@ -53,26 +58,35 @@ const Card = ({ product }) => {
 
   const sizes = product.sizes && product.sizes.length > 0 ? product.sizes : SIZES;
   const catPath = (product.subCategory || product.category || "all").toLowerCase().replace(/\s+/g, '-');
+  const allImages = product.images?.length ? product.images : (mainImage ? [mainImage] : []);
+  const mobileSubLabel = product.stock === 0
+    ? "Out of stock"
+    : (product.subCategory || product.category || "");
 
   return (
-    <Link to={`/products/${catPath}/${productId}`} className="group block">
-      <div className="relative overflow-hidden bg-[#f7f3ee] cursor-pointer rounded-[20px] aspect-[3/4]">
+    <Link
+      to={`/products/${catPath}/${productId}`}
+      onMouseEnter={() => setHovered(true)}
+      className="group block bg-white md:bg-transparent"
+    >
+      <div className="relative overflow-hidden bg-[#f7f7f7] md:bg-[#f7f3ee] cursor-pointer rounded-none md:rounded-[20px] aspect-[3/4]">
         {/* WISHLIST */}
         <button
           onClick={handleWishlist}
+          aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
           className="
-            absolute top-3 right-3 z-30
-            h-9 w-9 rounded-full
-            bg-white/90 backdrop-blur-md
+            absolute top-2 right-2 md:top-3 md:right-3 z-30
+            h-7 w-7 md:h-9 md:w-9 rounded-full
+            bg-white/85 md:bg-white/90 backdrop-blur-sm md:backdrop-blur-md
             flex items-center justify-center
-            shadow-md transition-all duration-300
-            hover:scale-110 cursor-pointer
+            shadow-sm md:shadow-md transition-all duration-300
+            md:hover:scale-110 cursor-pointer
           "
         >
           <Heart
-            size={16}
+            size={14}
             fill={wishlisted ? "#ef4444" : "transparent"}
-            stroke={wishlisted ? "#ef4444" : "#222"}
+            stroke={wishlisted ? "#ef4444" : "#1a1a1a"}
           />
         </button>
 
@@ -80,33 +94,23 @@ const Card = ({ product }) => {
         <img
           src={mainImage}
           alt={productName}
-          className="
-            absolute inset-0 w-full h-full object-cover rounded-[20px]
-            transition-all duration-700 ease-out
-            group-hover:scale-110 group-hover:opacity-0
-          "
-        />
-
-        {/* <img
-          src={product.image}
-          alt={product.title}
           loading="lazy"
           decoding="async"
-          width={400}
-          height={500}
-          className="
-            absolute inset-0 w-full h-full object-cover rounded-[20px]
+          className={`
+            absolute inset-0 w-full h-full object-cover rounded-none md:rounded-[20px]
             transition-all duration-700 ease-out
-            group-hover:scale-110 group-hover:opacity-0
-          "
-        /> */}
+            ${hoverImage && hoverImage !== mainImage ? "md:group-hover:scale-110 md:group-hover:opacity-0" : "md:group-hover:scale-110"}
+          `}
+        />
 
-        {/* Hover Image */}
-        {hoverImage && hoverImage !== mainImage && (
+        {/* Hover Image (Desktop — mounted on hover so mobile never downloads 2x images) */}
+        {hovered && hoverImage && hoverImage !== mainImage && (
           <img
             src={hoverImage}
             alt={productName}
+            decoding="async"
             className="
+              hidden md:block
               absolute inset-0 w-full h-full object-cover rounded-[20px]
               opacity-0 scale-[1.08]
               transition-all duration-700 ease-out
@@ -115,9 +119,10 @@ const Card = ({ product }) => {
           />
         )}
 
-        {/* Overlay */}
+        {/* Overlay (Desktop) */}
         <div
           className="
+          hidden md:block
           absolute inset-0 rounded-[20px]
           bg-gradient-to-t from-black/60 via-black/15 to-transparent
           opacity-0 transition-all duration-500
@@ -125,9 +130,10 @@ const Card = ({ product }) => {
         "
         />
 
-        {/* SIZE TRAY — clicking navigates to product page with size pre-selected */}
+        {/* SIZE TRAY — Desktop hover quick-select */}
         <div
           className="
+          hidden md:block
           absolute bottom-0 left-0 right-0 z-20 p-4
           translate-y-4 opacity-0 transition-all duration-500
           group-hover:translate-y-0 group-hover:opacity-100
@@ -154,12 +160,13 @@ const Card = ({ product }) => {
           </div>
         </div>
 
-        {/* ARROW BUTTON */}
+        {/* ARROW BUTTON (Desktop) */}
         <button
           className="
+          hidden md:flex
           absolute bottom-3.5 right-3.5 z-20
           h-8 w-8 rounded-full bg-white
-          flex items-center justify-center text-[#1a1a1a] text-sm font-medium
+          items-center justify-center text-[#1a1a1a] text-sm font-medium
           opacity-0 scale-75 transition-all duration-300
           group-hover:opacity-100 group-hover:scale-100
         "
@@ -169,22 +176,31 @@ const Card = ({ product }) => {
 
         {/* DYNAMIC BADGE */}
         {activeBadge && (
-          <div
-            className={`
-            absolute top-3 left-3 z-20
-            ${activeBadge.bg} ${activeBadge.text}
-            px-3 py-1 rounded-full
-            text-[9px] uppercase tracking-[0.22em] font-medium
-          `}
-          >
-            {activeBadge.label}
-          </div>
+          <>
+            {/* Mobile subtle editorial label */}
+            <span className="md:hidden absolute top-2 left-2 z-20 bg-white/85 backdrop-blur-sm px-2 py-0.5 text-[9.5px] tracking-[0.04em] text-[#1a1a1a] font-normal">
+              {activeBadge.label}
+            </span>
+            {/* Desktop pill badge */}
+            <div
+              className={`
+              hidden md:block
+              absolute top-3 left-3 z-20
+              ${activeBadge.bg} ${activeBadge.text}
+              px-3 py-1 rounded-full
+              text-[9px] uppercase tracking-[0.22em] font-medium
+            `}
+            >
+              {activeBadge.label}
+            </div>
+          </>
         )}
 
-        {/* DISCOUNT % PILL */}
+        {/* DISCOUNT % PILL (Desktop) */}
         {product.discountPercent && (
           <div
             className="
+            hidden md:block
             absolute bottom-3 left-3 z-20
             bg-white/90 backdrop-blur-sm
             px-2.5 py-0.5 rounded-full
@@ -196,24 +212,39 @@ const Card = ({ product }) => {
             {product.discountPercent}% OFF
           </div>
         )}
+
+        {/* MOBILE BOTTOM IMAGE INDICATOR LINE */}
+        <div className="md:hidden absolute bottom-0 left-0 right-0 z-20 h-[1.5px] bg-[#e5e2dc] flex">
+          <div
+            className="h-full bg-[#1a1a1a]"
+            style={{ width: `${100 / Math.max(allImages.length, 2)}%` }}
+          />
+        </div>
       </div>
 
       {/* BELOW-IMAGE INFO */}
-      <div className="pt-3 px-1">
-        <p className="text-[12.5px] text-[#6b5c4f] truncate">{productName}</p>
-        <div className="flex items-center justify-between mt-1">
+      <div className="bg-white px-3 pt-2.5 pb-4 md:bg-transparent md:pt-3 md:px-1 md:pb-0">
+        {mobileSubLabel && (
+          <p className="md:hidden text-[9px] uppercase tracking-[0.08em] text-[#757575] mb-1 truncate">
+            {mobileSubLabel}
+          </p>
+        )}
+        <p className="text-[12px] md:text-[12.5px] leading-[1.35] text-[#1a1a1a] md:text-[#6b5c4f] line-clamp-2 md:truncate">
+          {productName}
+        </p>
+        <div className="flex items-center justify-between mt-1.5 md:mt-1">
           <div className="flex items-center gap-2">
-            <span className="text-[14px] font-semibold text-[#1a1a1a]">
-              ₹{Number(currentPrice).toLocaleString()}
+            <span className="text-[12px] md:text-[14px] font-medium md:font-semibold text-[#1a1a1a]">
+              ₹{Number(currentPrice).toLocaleString("en-IN")}
             </span>
             {oldPrice && oldPrice > currentPrice && (
-              <span className="text-[11.5px] text-gray-400 line-through">
-                ₹{Number(oldPrice).toLocaleString()}
+              <span className="text-[11px] md:text-[11.5px] text-gray-400 line-through">
+                ₹{Number(oldPrice).toLocaleString("en-IN")}
               </span>
             )}
           </div>
           {product.rating && (
-            <span className="text-[11px] text-[#6b5c4f] flex items-center gap-1">
+            <span className="hidden md:flex text-[11px] text-[#6b5c4f] items-center gap-1">
               ★ {product.rating}
               {product.reviewCount && (
                 <span className="text-gray-400">({product.reviewCount})</span>

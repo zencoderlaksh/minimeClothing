@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { EffectCoverflow, Autoplay, Navigation } from "swiper/modules";
 
@@ -8,6 +8,28 @@ import "swiper/css/navigation";
 
 const Social = () => {
   const [videos, setVideos] = useState([]);
+  const [inView, setInView] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const sectionRef = useRef(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "300px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [videos.length]);
 
   useEffect(() => {
     const fetchVideos = async () => {
@@ -26,16 +48,16 @@ const Social = () => {
 
   if (videos.length === 0) return null;
   return (
-    <section className="bg-[#f5f5f5] py-16 overflow-hidden">
+    <section ref={sectionRef} className="bg-[#f5f5f5] py-10 md:py-16 overflow-hidden">
       <div className="max-w-[1800px] mx-auto px-4">
         
         {/* Heading */}
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-5xl font-serif font-semibold">
+        <div className="text-center mb-8 md:mb-12">
+          <h2 className="text-2xl md:text-5xl font-serif font-semibold">
             Let's Go Social!
           </h2>
 
-          <p className="text-gray-500 mt-3 text-base md:text-lg">
+          <p className="text-gray-500 mt-2 md:mt-3 text-sm md:text-lg">
             Follow us on Instagram
           </p>
         </div>
@@ -53,6 +75,7 @@ const Social = () => {
             disableOnInteraction: false,
           }}
           slidesPerView={"auto"}
+          onSlideChange={(swiper) => setActiveSlide(swiper.realIndex)}
           coverflowEffect={{
             rotate: 0,
             stretch: 0,
@@ -60,36 +83,39 @@ const Social = () => {
             modifier: 1.4,
             scale: 0.85,
           }}
-          className="socialSwiper"
+          className="socialSwiper [&_.swiper-button-prev]:hidden [&_.swiper-button-next]:hidden md:[&_.swiper-button-prev]:flex md:[&_.swiper-button-next]:flex"
         >
-          {videos.map((video) => (
-            <SwiperSlide
-              key={video._id}
-              className="!w-[240px] sm:!w-[280px] md:!w-[380px] lg:!w-[520px]"
-            >
-              <div className="relative overflow-hidden rounded-[30px] shadow-2xl">
-                <video
-                  src={video.url}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="metadata"
-                  className="
-                    w-full
-                    h-[320px]
-                    sm:h-[400px]
-                    md:h-[520px]
-                    lg:h-[650px]
-                    object-cover
-                  "
-                />
+          {videos.map((video, idx) => {
+            const shouldLoad = inView && Math.abs(idx - activeSlide) <= 1;
+            return (
+              <SwiperSlide
+                key={video._id}
+                className="!w-[240px] sm:!w-[280px] md:!w-[380px] lg:!w-[520px]"
+              >
+                <div className="relative overflow-hidden rounded-[30px] shadow-2xl bg-[#1a1a1a]">
+                  <video
+                    src={shouldLoad ? video.url : undefined}
+                    autoPlay={shouldLoad}
+                    muted
+                    loop
+                    playsInline
+                    preload={shouldLoad ? "metadata" : "none"}
+                    className="
+                      w-full
+                      h-[320px]
+                      sm:h-[400px]
+                      md:h-[520px]
+                      lg:h-[650px]
+                      object-cover
+                    "
+                  />
 
-                {/* Dark overlay on side slides */}
-                <div className="slide-overlay absolute inset-0 bg-black/30 rounded-[30px]" />
-              </div>
-            </SwiperSlide>
-          ))}
+                  {/* Dark overlay on side slides */}
+                  <div className="slide-overlay absolute inset-0 bg-black/30 rounded-[30px]" />
+                </div>
+              </SwiperSlide>
+            );
+          })}
         </Swiper>
 
         {/* Button */}

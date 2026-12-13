@@ -67,23 +67,25 @@ export default function Intro() {
   const currentImage = backgroundImages[currentIndex];
 
   return (
-    <section className="relative min-h-screen w-full overflow-hidden bg-black -mt-[90px]">
+    <section className="relative h-[56vh] min-h-[430px] max-h-[540px] lg:h-auto lg:min-h-screen lg:max-h-none w-full overflow-hidden bg-black -mt-[60px] md:-mt-[72px] lg:-mt-[90px]">
       {/* Background Image */}
       <div className="absolute inset-0">
         <img
           src={currentImage}
           alt="Hero"
-          className="w-full h-full object-cover transition-all duration-700"
+          fetchPriority="high"
+          decoding="async"
+          className="w-full h-full object-cover object-top transition-all duration-700"
         />
       </div>
 
-      {/* Dark Overlay */}
-      <div className="absolute inset-0 bg-black/40 z-10" />
+      {/* Overlay (mobile editorial scrim + desktop dark overlay) */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/35 lg:bg-none lg:bg-black/40 z-10" />
 
-      {/* Previous Arrow */}
+      {/* Previous Arrow (Desktop / Tablet) */}
       <button
         onClick={handlePrev}
-        className="absolute left-4 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/20 hover:bg-white/20 text-white transition-all duration-200 group backdrop-blur-sm cursor-pointer"
+        className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/20 hover:bg-white/20 text-white transition-all duration-200 group backdrop-blur-sm cursor-pointer"
         aria-label="Previous slide"
       >
         <svg
@@ -102,10 +104,10 @@ export default function Intro() {
         </svg>
       </button>
 
-      {/* Next Arrow */}
+      {/* Next Arrow (Desktop / Tablet) */}
       <button
         onClick={handleNext}
-        className="absolute right-4 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/20 hover:bg-white/20 text-white transition-all duration-200 group backdrop-blur-sm cursor-pointer"
+        className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/20 hover:bg-white/20 text-white transition-all duration-200 group backdrop-blur-sm cursor-pointer"
         aria-label="Next slide"
       >
         <svg
@@ -124,8 +126,40 @@ export default function Intro() {
         </svg>
       </button>
 
-      {/* Hero Content */}
-      <div className="relative z-20 h-screen flex flex-col items-center justify-center">
+      {/* Mobile Hero Content (bottom-left editorial framing) */}
+      <div className="lg:hidden absolute bottom-5 left-0 right-0 z-20 px-4">
+        <h1 className="text-white text-[22px] sm:text-[28px] font-normal tracking-[0.02em] leading-tight">
+          Introducing MiniMe New Season
+        </h1>
+        <p className="text-white/90 mt-1.5 text-[12.5px] sm:text-[13.5px] leading-[1.45] max-w-[340px] sm:max-w-md font-light">
+          Shop women&apos;s looks and latest styles from our signature edit, shaped by timeless silhouettes and refined textures.
+        </p>
+        <div className="mt-3 flex items-center justify-between">
+          <Link
+            to="/collection"
+            className="text-[12px] text-white underline underline-offset-4 tracking-wide hover:opacity-80 transition"
+          >
+            See Collection
+          </Link>
+          <div className="flex items-center gap-2">
+            {backgroundImages.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => handleDotClick(index)}
+                aria-label={`Go to slide ${index + 1}`}
+                className={`transition-all duration-300 rounded-full cursor-pointer ${
+                  currentIndex === index
+                    ? "w-5 h-1.5 bg-white"
+                    : "w-1.5 h-1.5 bg-white/50"
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop Hero Content */}
+      <div className="hidden lg:flex relative z-20 h-screen flex-col items-center justify-center">
         <div className="text-center px-6">
           <h1 className="text-white text-5xl md:text-7xl font-extralight tracking-[0.15em] uppercase">
             Timeless Elegance
@@ -139,8 +173,8 @@ export default function Intro() {
         </div>
       </div>
 
-      {/* CTA + Thumbnail Carousel */}
-      <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-6 w-full px-4">
+      {/* Desktop CTA + Thumbnail Carousel */}
+      <div className="hidden lg:flex absolute bottom-10 left-1/2 -translate-x-1/2 z-30 flex-col items-center gap-6 w-full px-4">
         <Link
           to="/collection"
           className="px-8 py-4 bg-white text-black rounded-full hover:bg-gray-200 transition-all duration-300 font-medium tracking-wide shadow-xl hover:scale-105 active:scale-95"
@@ -148,7 +182,6 @@ export default function Intro() {
           See Collection
         </Link>
 
-        {/* Thumbnail Carousel */}
         {/* Carousel Dots */}
         <div className="flex items-center justify-center gap-3">
           {backgroundImages.map((_, index) => (

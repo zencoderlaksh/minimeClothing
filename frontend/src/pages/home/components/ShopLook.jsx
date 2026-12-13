@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { fetchAllProductsCached } from "../../../utils/productCache";
 
 // 3 slides × 2 images × 3 girls = 18 unique product links
 // Replace each link and name/price with your actual product data
@@ -112,12 +113,15 @@ function ProductCard({ girl, onClose }) {
 
 function ImagePanel({ imgData }) {
   const [activePin, setActivePin] = useState(null);
+  const activeGirl = imgData.girls.find((g) => g.id === activePin);
 
   return (
-    <div className="relative w-full md:w-1/2 flex-shrink-0 h-[420px] md:h-[560px] overflow-hidden" style={{ scrollSnapAlign: "start" }}>
+    <div className="relative w-full md:w-1/2 flex-shrink-0 h-[400px] md:h-[560px] overflow-hidden" style={{ scrollSnapAlign: "start" }}>
       <img
         src={imgData.src}
         alt={imgData.alt}
+        loading="lazy"
+        decoding="async"
         className="w-full h-full object-cover object-top"
       />
       {imgData.girls.map((girl) => (
@@ -129,7 +133,7 @@ function ImagePanel({ imgData }) {
           <button
             onClick={() => setActivePin(activePin === girl.id ? null : girl.id)}
             aria-label="View product"
-            className={`w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition-all duration-200 border border-white/50
+            className={`w-8 h-8 md:w-9 md:h-9 rounded-full flex items-center justify-center shadow-lg transition-all duration-200 border border-white/50 cursor-pointer
               ${activePin === girl.id
                 ? "bg-[#1a1714] text-white rotate-45 scale-110"
                 : "bg-white/85 text-[#1a1714] hover:scale-110 hover:bg-white backdrop-blur-sm"
@@ -141,10 +145,37 @@ function ImagePanel({ imgData }) {
             </svg>
           </button>
           {activePin === girl.id && (
-            <ProductCard girl={girl} onClose={() => setActivePin(null)} />
+            <div className="hidden md:block">
+              <ProductCard girl={girl} onClose={() => setActivePin(null)} />
+            </div>
           )}
         </div>
       ))}
+
+      {/* Mobile safe bottom card so hotspot popups never clip off edges */}
+      {activeGirl && (
+        <div className="md:hidden absolute bottom-3 left-3 right-3 z-30 bg-white/95 backdrop-blur-md border border-[#ece8e1] p-3 flex items-center justify-between gap-3 shadow-lg">
+          <div className="min-w-0">
+            <p className="text-[12.5px] text-[#1a1714] truncate">{activeGirl.name}</p>
+            <p className="text-[12.5px] font-medium text-[#1a1714] mt-0.5">{activeGirl.price}</p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <a
+              href={activeGirl.link}
+              className="text-[10px] font-medium tracking-[0.14em] uppercase bg-[#1a1714] text-white px-3.5 py-2 no-underline"
+            >
+              Shop
+            </a>
+            <button
+              onClick={() => setActivePin(null)}
+              className="w-7 h-7 flex items-center justify-center text-[#8a8278] border border-[#ece8e1]"
+              aria-label="Close"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -156,14 +187,13 @@ export default function ShopLook() {
   const allImages = slides.flatMap(s => s.images);
 
   useEffect(() => {
+    let active = true;
     const fetchProducts = async () => {
       try {
-        const res = await fetch(`${import.meta.env.VITE_API_URL}/products`);
-        const data = await res.json();
-        if (data.success && data.products.length > 0) {
+        const products = await fetchAllProductsCached();
+        if (active && products.length > 0) {
           let pIndex = 0;
-          const products = data.products;
-          
+
           const dynamicSlides = templateSlides.map(slide => ({
             ...slide,
             images: slide.images.map(img => ({
@@ -187,6 +217,9 @@ export default function ShopLook() {
       }
     };
     fetchProducts();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const goTo = (idx) => {
@@ -209,13 +242,13 @@ export default function ShopLook() {
   };
 
   return (
-    <section className="relative z-0 bg-[#faf9f6] py-14 isolate overflow-hidden">
+    <section className="relative z-0 bg-[#faf9f6] py-10 md:py-14 isolate overflow-hidden">
       {/* Header */}
-      <div className="text-center mb-8 px-4">
-        <h2 className="font-serif text-4xl md:text-5xl font-light tracking-wide text-[#1a1714] mb-2">
+      <div className="text-center mb-6 md:mb-8 px-4">
+        <h2 className="font-serif text-2xl md:text-5xl font-light tracking-wide text-[#1a1714] mb-1.5 md:mb-2 uppercase md:normal-case">
           Shop The Look
         </h2>
-        <p className="text-sm text-[#8a8278] tracking-widest font-light">
+        <p className="text-[12px] md:text-sm text-[#8a8278] tracking-wide md:tracking-widest font-light">
           A collection of standout pieces crafted with precision, detail, and timeless appeal.
         </p>
       </div>

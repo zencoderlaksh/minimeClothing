@@ -76,11 +76,11 @@ const Cart = () => {
   };
 
   return (
-    <div style={styles.page}>
+    <div style={styles.page} className="cart-page">
       <style>{responsiveCSS}</style>
       <div style={styles.bgTexture} />
 
-      <div style={styles.container}>
+      <div style={styles.container} className="cart-container">
 
         <div style={styles.header}>
           <div style={styles.brandBar}>
@@ -287,13 +287,20 @@ const responsiveCSS = `
   }
 
   @media (max-width: 600px) {
+    .cart-page {
+      padding-top: 2rem !important;
+      padding-bottom: 3rem !important;
+    }
+    .cart-container {
+      padding: 0 1rem !important;
+    }
     .cart-item {
       flex-direction: column !important;
       gap: 1.25rem !important;
     }
     .cart-item-image {
       width: 100% !important;
-      height: 220px !important;
+      height: 240px !important;
     }
   }
 `;

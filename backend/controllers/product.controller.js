@@ -28,8 +28,9 @@ export const getProducts = asyncHandler(async (req, res) => {
     query.createdAt = { $gte: thirtyDaysAgo };
   }
 
-  const products = await Product.find(query).sort({ createdAt: -1 });
+  const products = await Product.find(query).sort({ createdAt: -1 }).lean();
 
+  res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
   res.status(200).json({
     success: true,
     count: products.length,
@@ -41,12 +42,13 @@ export const getProducts = asyncHandler(async (req, res) => {
 // @route   GET /api/v1/products/:id
 // @access  Public
 export const getProductById = asyncHandler(async (req, res) => {
-  const product = await Product.findById(req.params.id);
+  const product = await Product.findById(req.params.id).lean();
 
   if (!product || !product.isActive) {
     throw new ApiError(404, "Product not found");
   }
 
+  res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
   res.status(200).json({
     success: true,
     product,
